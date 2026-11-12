@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,6 +57,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
@@ -241,13 +243,13 @@ fun TicketDetalleScreen(vm: PortalViewModel, id: Int, onAtras: () -> Unit) {
                         }
                     }
                     if ((s.estado == "RESUELTA" || s.estado == "CERRADA") && s.calificacion == null) {
-                        item { CalificarCard { estrellas, comentario -> vm.calificar(s, estrellas, comentario) } }
+                        item(key = "calificar-${s.id}") { CalificarCard { estrellas, comentario -> vm.calificar(s, estrellas, comentario) } }
                     }
                     if (s.calificacion != null) {
                         item {
                             TarjetaVidrio {
                                 Text("Tu calificación", style = MaterialTheme.typography.titleMedium)
-                                Estrellas(s.calificacion, {})
+                                Estrellas(s.calificacion, null)
                                 s.comentarioCalificacion?.let { Text("“$it”", color = TextoSecundario) }
                             }
                         }
@@ -338,8 +340,8 @@ private fun FotoRemota(vm: PortalViewModel, id: Int) {
 
 @Composable
 private fun CalificarCard(onEnviar: (Int, String) -> Unit) {
-    var estrellas by remember { mutableIntStateOf(0) }
-    var comentario by remember { mutableStateOf("") }
+    var estrellas by rememberSaveable { mutableIntStateOf(0) }
+    var comentario by rememberSaveable { mutableStateOf("") }
     TarjetaVidrio(tinte = DoradoInca) {
         Text("Califica la atención", style = MaterialTheme.typography.titleMedium)
         Text("Solo puedes calificar una vez.", color = TextoSecundario, style = MaterialTheme.typography.labelMedium)
@@ -352,15 +354,19 @@ private fun CalificarCard(onEnviar: (Int, String) -> Unit) {
 }
 
 @Composable
-private fun Estrellas(valor: Int, onCambio: (Int) -> Unit) {
-    Row(Modifier.padding(vertical = 6.dp)) {
+private fun Estrellas(valor: Int, onCambio: ((Int) -> Unit)?) {
+    // zIndex: el campo de comentario (hermano siguiente) cubría el área táctil de las estrellas
+    Row(Modifier.zIndex(1f).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         (1..5).forEach { i ->
-            Icon(
-                if (i <= valor) Icons.Filled.Star else Icons.Filled.StarBorder,
-                contentDescription = "$i estrellas",
-                tint = DoradoInca,
-                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(50)).clickable { onCambio(i) }.padding(4.dp)
-            )
+            val icono = if (i <= valor) Icons.Filled.Star else Icons.Filled.StarBorder
+            if (onCambio != null) {
+                // IconButton: área táctil de 48 dp y manejo de clic de Material 3
+                IconButton(onClick = { onCambio(i) }) {
+                    Icon(icono, contentDescription = "$i estrellas", tint = DoradoInca, modifier = Modifier.size(34.dp))
+                }
+            } else {
+                Icon(icono, contentDescription = "$i estrellas", tint = DoradoInca, modifier = Modifier.size(34.dp).padding(2.dp))
+            }
         }
     }
 }
