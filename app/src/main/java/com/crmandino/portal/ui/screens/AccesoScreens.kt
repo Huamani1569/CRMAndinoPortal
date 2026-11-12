@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Dns
@@ -30,6 +31,7 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -54,6 +57,7 @@ import com.crmandino.portal.ui.components.BarraVidrio
 import com.crmandino.portal.ui.components.BotonCapsula
 import com.crmandino.portal.ui.components.BotonCapsulaSecundario
 import com.crmandino.portal.ui.components.CampoVidrio
+import com.crmandino.portal.ui.components.Capsula
 import com.crmandino.portal.ui.components.FondoAndino
 import com.crmandino.portal.ui.components.MensajeVidrio
 import com.crmandino.portal.ui.components.TarjetaVidrio
@@ -65,6 +69,7 @@ import com.crmandino.portal.viewmodel.AuthViewModel
 // Ingreso al Portal del Cliente (POST /api/auth/login con app = PORTAL).
 @Composable
 fun LoginScreen(vm: AuthViewModel, onRegistrarse: () -> Unit) {
+    val contexto = LocalContext.current
     var correo by rememberSaveable { mutableStateOf("") }
     var clave by rememberSaveable { mutableStateOf("") }
     var verClave by remember { mutableStateOf(false) }
@@ -124,9 +129,19 @@ fun LoginScreen(vm: AuthViewModel, onRegistrarse: () -> Unit) {
                     "Ingresar", { vm.iniciarSesion(correo, clave) },
                     Modifier.fillMaxWidth(), icono = Icons.AutoMirrored.Filled.Login, cargando = vm.cargando
                 )
+                Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    HorizontalDivider(Modifier.weight(1f), color = TextoSecundario.copy(alpha = 0.3f))
+                    Text("  o  ", color = TextoSecundario, style = MaterialTheme.typography.labelMedium)
+                    HorizontalDivider(Modifier.weight(1f), color = TextoSecundario.copy(alpha = 0.3f))
+                }
+                // Inicio de sesión con una API EXTERNA: Google Identity (Credential Manager)
+                BotonCapsulaSecundario(
+                    "Continuar con Google", { vm.conGoogle(contexto, onRegistrarse) }, Modifier.fillMaxWidth(),
+                    icono = Icons.Filled.AccountCircle, color = AzulAndino, habilitado = !vm.cargando
+                )
                 Spacer(Modifier.height(10.dp))
                 BotonCapsulaSecundario(
-                    "Crear cuenta de empresa", onRegistrarse, Modifier.fillMaxWidth(),
+                    "Crear cuenta de empresa", { vm.olvidarGoogle(); onRegistrarse() }, Modifier.fillMaxWidth(),
                     icono = Icons.Filled.PersonAdd, color = TurquesaLago
                 )
             }
@@ -162,9 +177,10 @@ fun LoginScreen(vm: AuthViewModel, onRegistrarse: () -> Unit) {
 // Registro de la empresa con RUC y consentimiento (RF-P01). Si el RUC ya es cliente, la cuenta se vincula (RF-P02).
 @Composable
 fun RegistroScreen(vm: AuthViewModel, onAtras: () -> Unit) {
+    val google = vm.pendienteGoogle
     var ruc by rememberSaveable { mutableStateOf("") }
     var razon by rememberSaveable { mutableStateOf("") }
-    var contacto by rememberSaveable { mutableStateOf("") }
+    var contacto by rememberSaveable { mutableStateOf(google?.nombre ?: "") }
     var telefono by rememberSaveable { mutableStateOf("") }
     var correo by rememberSaveable { mutableStateOf("") }
     var clave by rememberSaveable { mutableStateOf("") }
@@ -175,7 +191,7 @@ fun RegistroScreen(vm: AuthViewModel, onAtras: () -> Unit) {
 
     FondoAndino {
         Column(Modifier.fillMaxSize().imePadding()) {
-            BarraVidrio("Crear cuenta", "Registra a tu empresa con su RUC", onAtras = onAtras)
+            BarraVidrio("Crear cuenta", "Registra a tu empresa con su RUC", onAtras = { vm.olvidarGoogle(); onAtras() })
             Column(
                 Modifier
                     .fillMaxSize()
@@ -200,14 +216,19 @@ fun RegistroScreen(vm: AuthViewModel, onAtras: () -> Unit) {
                     CampoVidrio(telefono, { telefono = it.filter { c -> c.isDigit() }.take(9) }, "Celular", error = e.telefono,
                         icono = Icons.Filled.PhoneAndroid, teclado = KeyboardOptions(keyboardType = KeyboardType.Phone))
                     Spacer(Modifier.height(8.dp))
-                    CampoVidrio(correo, { correo = it }, "Correo", error = e.correo, icono = Icons.Filled.Email,
-                        teclado = KeyboardOptions(keyboardType = KeyboardType.Email))
-                    Spacer(Modifier.height(8.dp))
-                    CampoVidrio(clave, { clave = it }, "Contraseña (mín. 8)", error = e.clave, icono = Icons.Filled.Lock,
-                        transformacion = PasswordVisualTransformation(), teclado = KeyboardOptions(keyboardType = KeyboardType.Password))
-                    Spacer(Modifier.height(8.dp))
-                    CampoVidrio(confirmacion, { confirmacion = it }, "Repite la contraseña", icono = Icons.Filled.Lock,
-                        transformacion = PasswordVisualTransformation(), teclado = KeyboardOptions(keyboardType = KeyboardType.Password))
+                    if (google != null) {
+                        // Con Google: el correo ya está verificado y no hace falta contraseña
+                        Capsula("Cuenta de Google: ${google.correo}", TurquesaLago, icono = Icons.Filled.AccountCircle)
+                    } else {
+                        CampoVidrio(correo, { correo = it }, "Correo", error = e.correo, icono = Icons.Filled.Email,
+                            teclado = KeyboardOptions(keyboardType = KeyboardType.Email))
+                        Spacer(Modifier.height(8.dp))
+                        CampoVidrio(clave, { clave = it }, "Contraseña (mín. 8)", error = e.clave, icono = Icons.Filled.Lock,
+                            transformacion = PasswordVisualTransformation(), teclado = KeyboardOptions(keyboardType = KeyboardType.Password))
+                        Spacer(Modifier.height(8.dp))
+                        CampoVidrio(confirmacion, { confirmacion = it }, "Repite la contraseña", icono = Icons.Filled.Lock,
+                            transformacion = PasswordVisualTransformation(), teclado = KeyboardOptions(keyboardType = KeyboardType.Password))
+                    }
                 }
                 TarjetaVidrio {
                     FilaCheck(

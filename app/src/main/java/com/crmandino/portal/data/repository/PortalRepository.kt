@@ -103,6 +103,13 @@ class PortalRepository(
         }
     }
 
+    // Inicio de sesión con Google (API externa). 404 SIN_CUENTA = la cuenta de Google aún no está registrada.
+    suspend fun loginGoogle(idToken: String): Resultado<UsuarioPortal> =
+        when (val r = llamarApi { api.loginGoogle(com.crmandino.portal.data.remote.GoogleLoginRequest(idToken)) }) {
+            is Resultado.Ok -> abrirSesion(r.dato.token, r.dato.usuario, "")
+            is Resultado.Error -> r
+        }
+
     suspend fun registrar(datos: RegistroRequest): Resultado<Pair<UsuarioPortal, Boolean>> =
         when (val r = llamarApi { api.registrar(datos) }) {
             is Resultado.Ok -> when (val s = abrirSesion(r.dato.token, r.dato.usuario, datos.clave)) {

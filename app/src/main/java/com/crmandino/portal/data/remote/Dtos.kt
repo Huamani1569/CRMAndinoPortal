@@ -29,8 +29,11 @@ data class RegistroRequest(
     val correo: String,
     val clave: String,
     val aceptaTratamientoDatos: Boolean,
-    val aceptaOfertas: Boolean
+    val aceptaOfertas: Boolean,
+    val googleIdToken: String? = null      // registro con Google: el correo lo confirma Google
 )
+
+data class GoogleLoginRequest(val idToken: String, val app: String = "PORTAL")
 
 // ---------- Perfil ----------
 data class EmpresaDto(val id: Int?, val ruc: String?, val razonSocial: String?, val clienteDesde: String?)

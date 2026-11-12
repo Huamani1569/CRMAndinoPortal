@@ -104,6 +104,7 @@ import com.crmandino.portal.ui.theme.RojoError
 import com.crmandino.portal.ui.theme.TextoSecundario
 import com.crmandino.portal.ui.theme.TurquesaLago
 import com.crmandino.portal.ui.theme.VerdeExito
+import com.crmandino.portal.util.DetectorAgitar
 import com.crmandino.portal.util.Formato
 import com.crmandino.portal.viewmodel.CATEGORIAS_SERVICIO
 import com.crmandino.portal.viewmodel.PortalViewModel
@@ -139,6 +140,9 @@ fun PrincipalScreen(
         vm.refrescar()
         vm.iniciarSondeo()
     }
+
+    // Sensor: agitar el celular = actualizar
+    DetectorAgitar { vm.avisar("Agitaste el celular: actualizando…"); vm.refrescar() }
 
     val porResponder = vm.cotizacionesPorResponder(cotizaciones)
     val titulos = listOf("Hola, ${usuario.nombre.substringBefore(" ")}", "Cotizaciones", "Servicio", "Ofertas", "Mi perfil")

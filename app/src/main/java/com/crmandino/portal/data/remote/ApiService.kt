@@ -17,6 +17,9 @@ interface ApiService {
     @POST("api/auth/login")
     suspend fun login(@Body body: LoginRequest): Response<LoginResponse>
 
+    @POST("api/auth/google")
+    suspend fun loginGoogle(@Body body: GoogleLoginRequest): Response<LoginResponse>
+
     @POST("api/portal/registro")
     suspend fun registrar(@Body body: RegistroRequest): Response<LoginResponse>
 

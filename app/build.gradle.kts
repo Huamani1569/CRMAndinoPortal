@@ -1,7 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+// Semana 15: firma de la versión de publicación (release). La llave y sus claves están en
+// ../_firma/keystore.properties (en la laptop, fuera de GitHub). Sin ese archivo, release queda sin firmar.
+val firma = Properties().apply {
+    val archivo = rootProject.file("../_firma/keystore.properties")
+    if (archivo.exists()) archivo.inputStream().use { load(it) }
 }
 
 android {
@@ -16,14 +25,26 @@ android {
         applicationId = "com.crmandino.portal"
         minSdk = 24
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.4-semana14"
+        versionCode = 16
+        versionName = "2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            if (!firma.isEmpty) {
+                storeFile = file(firma.getProperty("storeFile"))
+                storePassword = firma.getProperty("storePassword")
+                keyAlias = firma.getProperty("keyAlias")
+                keyPassword = firma.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (!firma.isEmpty) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -58,6 +79,10 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     // Sesión guardada de forma segura (EncryptedSharedPreferences)
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    // Semana 15-16: "Continuar con Google" (API externa de Google Identity) con Credential Manager
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ID de cliente WEB de Google (público). La API lo usa para validar el token ("aud"). -->
+    <string name="google_web_client_id" translatable="false">246356629954-dsjaqc5bmg897sht81he1nbhvu0i0sjt.apps.googleusercontent.com</string>
+</resources>
