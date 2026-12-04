@@ -1,4 +1,4 @@
- · **9.** Pago con QR · **10.** Pagado y seguimiento# CRM Andino Perú · App Portal del Cliente 🛒
+# CRM Andino Perú · App Portal del Cliente 🛒
 
 App Android para los **clientes** de CRM Andino: registro, catálogo, pedido (cotización), **pago con QR** y seguimiento.
 
