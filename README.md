@@ -1,4 +1,4 @@
-# CRM Andino Perú · App Portal del Cliente 🛒
+ · **9.** Pago con QR · **10.** Pagado y seguimiento# CRM Andino Perú · App Portal del Cliente 🛒
 
 App Android para los **clientes** de CRM Andino: registro, catálogo, pedido (cotización), **pago con QR** y seguimiento.
 
@@ -63,8 +63,8 @@ flowchart LR
 | Repositorio | Contenido |
 |---|---|
 | [CRMAndinoPortal](https://github.com/Huamani1569/CRMAndinoPortal) | App del cliente |
-| [crmandinovendedors8](https://github.com/Huamani1569/crmandinovendedors8) | App del vendedor (empleado) |
-| [crmandinosupervisors8](https://github.com/Huamani1569/crmandinosupervisors8) | App del supervisor (administrador) y agente |
+| [CRMAndinoVendedorS8](https://github.com/Huamani1569/CRMAndinoVendedorS8) | App del vendedor (empleado) |
+| [CRMAndinoSupervisorS8](https://github.com/Huamani1569/CRMAndinoSupervisorS8) | App del supervisor (administrador) y agente |
 | [CRMAndinoAPI](https://github.com/Huamani1569/CRMAndinoAPI) | API REST Node + Neon, publicada en Render |
 
 ## Cuentas de prueba
@@ -99,6 +99,8 @@ flowchart LR
 <img src="docs/capturas/p13_reporte_con_foto.jpg" width="200" alt="Reporte con foto" title="Reporte con foto">
 <img src="docs/capturas/p17_inicio_oscuro.jpg" width="200" alt="Modo oscuro" title="Modo oscuro">
 <img src="docs/capturas/p03_google.jpg" width="200" alt="Login con Google" title="Login con Google">
+<img src="docs/capturas/p32_pago_qr.jpg" width="200" alt="Pago con QR" title="Pago con QR">
+<img src="docs/capturas/p33_pago_confirmado.jpg" width="200" alt="Pagado y seguimiento" title="Pagado y seguimiento">
 </p>
 
 **1.** Login · **2.** Registro · **3.** Catálogo / pedido · **4.** Cotizaciones · **5.** Aceptar cotización · **6.** Reporte con foto · **7.** Modo oscuro · **8.** Login con Google
