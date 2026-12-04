@@ -77,6 +77,8 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // Envío de la cola y revisión de notificaciones en segundo plano
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+    // Código QR del pago (Semana 16)
+    implementation("com.google.zxing:core:3.5.3")
     // Sesión guardada de forma segura (EncryptedSharedPreferences)
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
     // Semana 15-16: "Continuar con Google" (API externa de Google Identity) con Credential Manager

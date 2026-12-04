@@ -234,6 +234,14 @@ class PortalRepository(
         )
     }
 
+    // Semana 16: pago con QR (Yape / Plin) de la cotización aceptada. Necesita conexión.
+    // Devuelve null si salió bien o el mensaje de error.
+    suspend fun pagarCotizacion(c: CotizacionDto, metodo: String): String? =
+        when (val r = llamarApi { api.pagarCotizacion(UUID.randomUUID().toString(), c.id, com.crmandino.portal.data.remote.PagoRequest(metodo)) }) {
+            is com.crmandino.portal.util.Resultado.Ok -> { refrescarCotizaciones(); null }
+            is com.crmandino.portal.util.Resultado.Error -> r.mensaje
+        }
+
     suspend fun reportarProblema(categoria: String, descripcion: String, foto: File?) {
         encolar(
             TipoOperacion.CREAR_SERVICIO,

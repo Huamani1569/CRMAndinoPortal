@@ -42,6 +42,9 @@ interface ApiService {
     @GET("api/cotizaciones")
     suspend fun cotizaciones(): Response<ListaResponse<CotizacionDto>>
 
+    @POST("api/cotizaciones/{id}/pago")
+    suspend fun pagarCotizacion(@Header("X-Operacion-UUID") op: String, @Path("id") id: Int, @Body body: PagoRequest): Response<DatoResponse<CotizacionDto>>
+
     @PUT("api/cotizaciones/{id}/respuesta")
     suspend fun responderCotizacion(@Header("X-Operacion-UUID") op: String, @Path("id") id: Int, @Body body: RespuestaCotizacionRequest): Response<DatoResponse<CotizacionDto>>
 

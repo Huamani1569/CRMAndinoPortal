@@ -126,6 +126,12 @@ class PortalViewModel(private val repo: PortalRepository, val conectado: StateFl
     fun aceptarCotizacion(c: CotizacionDto) =
         accion("¡Cotización ${c.numero} aceptada! Tu asesor coordinará la entrega.") { repo.responderCotizacion(c, true, null, null) }
 
+    fun pagarCotizacion(c: CotizacionDto, metodo: String, alTerminar: () -> Unit) = viewModelScope.launch {
+        if (!conectado.value) { avisar("Necesitas conexión a internet para pagar.", true); return@launch }
+        val error = repo.pagarCotizacion(c, metodo)
+        if (error == null) { avisar("¡Pago registrado! Tu asesor ya fue notificado."); alTerminar() } else avisar(error, true)
+    }
+
     fun rechazarCotizacion(c: CotizacionDto, motivo: String, comentario: String) =
         accion("Registramos tu respuesta. Gracias por contarnos el motivo.") { repo.responderCotizacion(c, false, motivo, comentario.trim().ifBlank { null }) }
 

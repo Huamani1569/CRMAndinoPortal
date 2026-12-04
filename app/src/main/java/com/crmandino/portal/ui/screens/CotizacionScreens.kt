@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Send
@@ -55,6 +56,7 @@ import com.crmandino.portal.ui.components.Capsula
 import com.crmandino.portal.ui.components.ChipsVidrio
 import com.crmandino.portal.ui.components.FilaDato
 import com.crmandino.portal.ui.components.FondoAndino
+import com.crmandino.portal.ui.components.MensajeVidrio
 import com.crmandino.portal.ui.components.Seccion
 import com.crmandino.portal.ui.components.TarjetaVidrio
 import com.crmandino.portal.ui.components.VacioVidrio
@@ -156,6 +158,7 @@ fun CotizacionDetalleScreen(vm: PortalViewModel, id: Int, onAtras: () -> Unit) {
     val c = cotizaciones.firstOrNull { it.id == id }
     var confirmarAceptar by remember { mutableStateOf(false) }
     var rechazar by remember { mutableStateOf(false) }
+    var pagar by remember { mutableStateOf(false) }
 
     FondoAndino {
         Column(Modifier.fillMaxSize()) {
@@ -169,6 +172,8 @@ fun CotizacionDetalleScreen(vm: PortalViewModel, id: Int, onAtras: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item { EstadoCotizacionCard(c) }
+                vm.mensaje?.let { m -> item { MensajeVidrio(m, vm.mensajeEsError, vm::cerrarMensaje) } }
+                if (c.estado == "ACEPTADA") item { SeguimientoPedido(c) }
                 item {
                     TarjetaVidrio {
                         Text("Detalle", style = MaterialTheme.typography.titleMedium)
@@ -200,6 +205,10 @@ fun CotizacionDetalleScreen(vm: PortalViewModel, id: Int, onAtras: () -> Unit) {
                     BotonCapsula("Aceptar", { confirmarAceptar = true }, Modifier.weight(1f), icono = Icons.Filled.CheckCircle, color = VerdeExito)
                 }
             }
+            if (c.estado == "ACEPTADA" && c.pagadaEn == null) {
+                BotonCapsula("Pagar con QR (Yape / Plin)", { pagar = true }, Modifier.navigationBarsPadding().padding(16.dp).fillMaxWidth(),
+                    icono = Icons.Filled.QrCode2, color = VerdeExito)
+            }
             }
         }
     }
@@ -212,6 +221,9 @@ fun CotizacionDetalleScreen(vm: PortalViewModel, id: Int, onAtras: () -> Unit) {
             confirmButton = { TextButton(onClick = { confirmarAceptar = false; vm.aceptarCotizacion(c); onAtras() }) { Text("Aceptar", fontWeight = FontWeight.Bold) } },
             dismissButton = { TextButton(onClick = { confirmarAceptar = false }) { Text("Cancelar") } }
         )
+    }
+    if (c != null && pagar) {
+        PagoQrDialog(c, onPagar = { metodo -> pagar = false; vm.pagarCotizacion(c, metodo) {} }, onCerrar = { pagar = false })
     }
     if (c != null && rechazar) {
         RechazoDialog(
@@ -238,7 +250,11 @@ private fun EstadoCotizacionCard(c: CotizacionDto) {
                 "Válida hasta ${Formato.fecha(c.vigenciaHasta)}" + (c.diasParaVencer?.let { " · faltan $it día(s)" } ?: ""),
                 if ((c.diasParaVencer ?: 99) <= 3) RojoError else DoradoInca, icono = Icons.Filled.Schedule
             )
-            "ACEPTADA" -> Text("La aceptaste el ${Formato.fechaHora(c.respondidaEn)}.", color = VerdeExito)
+            "ACEPTADA" -> if (c.pagadaEn != null) {
+                Capsula("Pagada con ${c.pagoMetodo?.lowercase()?.replaceFirstChar { it.uppercase() } ?: "QR"} · ${Formato.fechaHora(c.pagadaEn)}", VerdeExito, icono = Icons.Filled.CheckCircle)
+            } else {
+                Text("La aceptaste el ${Formato.fechaHora(c.respondidaEn)}. Falta el pago.", color = VerdeExito)
+            }
             "RECHAZADA" -> Text(
                 "Rechazada por ${MOTIVOS_RECHAZO[c.motivoRechazo]?.lowercase() ?: "otro motivo"}" + (c.comentarioRechazo?.let { ": $it" } ?: "."),
                 color = RojoError

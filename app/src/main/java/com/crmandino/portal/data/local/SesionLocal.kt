@@ -87,8 +87,8 @@ class SesionLocal(context: Context) {
         MessageDigest.getInstance("SHA-256").digest("$sal|$correo|$clave".toByteArray()).joinToString("") { "%02x".format(it) }
 
     companion object {
-        // 10.0.2.2 = "localhost" de la laptop vista desde el emulador
-        const val URL_POR_DEFECTO = "http://10.0.2.2:3000/"
+        // API publicada en Render (Semana 16). Para la laptop: http://10.0.2.2:3000/ (emulador)
+        const val URL_POR_DEFECTO = "https://crm-andino-api.onrender.com/"
         private const val K_URL = "base_url"
         private const val K_TOKEN = "token"
         private const val K_ID = "usuario_id"

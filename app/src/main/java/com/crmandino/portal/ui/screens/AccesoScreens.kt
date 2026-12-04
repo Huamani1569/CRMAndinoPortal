@@ -158,7 +158,7 @@ fun LoginScreen(vm: AuthViewModel, onRegistrarse: () -> Unit) {
                 TarjetaVidrio {
                     CampoVidrio(
                         servidor, { servidor = it }, "URL de la API",
-                        ayuda = "Emulador: http://10.0.2.2:3000/ · Celular: http://IP-de-la-laptop:3000/",
+                        ayuda = "Render: https://crm-andino-api.onrender.com/ · Laptop (emulador): http://10.0.2.2:3000/",
                         teclado = KeyboardOptions(keyboardType = KeyboardType.Uri)
                     )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {

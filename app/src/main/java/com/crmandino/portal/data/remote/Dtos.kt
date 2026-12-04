@@ -93,8 +93,13 @@ data class CotizacionDto(
     val comentarioRechazo: String?,
     val enviadaEn: String?,
     val respondidaEn: String?,
-    val version: Int?
+    val version: Int?,
+    val pagadaEn: String? = null,   // Semana 16: pago con QR
+    val pagoCodigo: String? = null,
+    val pagoMetodo: String? = null
 )
+
+data class PagoRequest(val metodo: String)
 
 data class RespuestaCotizacionRequest(val decision: String, val motivo: String?, val comentario: String?)
 
