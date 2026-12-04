@@ -103,4 +103,4 @@ flowchart LR
 <img src="docs/capturas/p33_pago_confirmado.jpg" width="200" alt="Pagado y seguimiento" title="Pagado y seguimiento">
 </p>
 
-**1.** Login · **2.** Registro · **3.** Catálogo / pedido · **4.** Cotizaciones · **5.** Aceptar cotización · **6.** Reporte con foto · **7.** Modo oscuro · **8.** Login con Google
+**1.** Login · **2.** Registro · **3.** Catálogo / pedido · **4.** Cotizaciones · **5.** Aceptar cotización · **6.** Reporte con foto · **7.** Modo oscuro · **8.** Login con Google · **9.** Pago con QR · **10.** Pagado y seguimiento
